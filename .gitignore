@@ -1,0 +1,43 @@
+# gradle
+.gradle/
+build/
+out/
+classes/
+
+# eclipse
+*.launch
+.settings/
+bin/
+.classpath
+.project
+
+# idea
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# vscode
+.vscode/
+
+# os
+.DS_Store
+Thumbs.db
+
+# neoforge / moddevgradle
+run/
+logs/
+
+# java
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+# local build/run logs
+build_raw.txt
+build_out.txt
+compile.txt
+prepare_log.txt
+run_log.txt
+tasks.txt
