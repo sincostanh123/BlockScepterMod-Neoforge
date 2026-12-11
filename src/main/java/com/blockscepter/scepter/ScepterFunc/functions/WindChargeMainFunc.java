@@ -1,0 +1,30 @@
+package com.blockscepter.scepter.ScepterFunc.functions;
+
+import com.blockscepter.Util;
+import com.blockscepter.scepter.ScepterFunc.ScepterFunc;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+public class WindChargeMainFunc extends ScepterFunc {
+
+    @Override
+    public void execute(Player player) {
+        if(player.level().isClientSide)return;
+        ServerLevel world = (ServerLevel) player.level();
+        Vec3 rotation = player.getLookAngle();
+        Vec3 v0 = player.getDeltaMovement();
+        Vec3 v1 = v0.scale(0.5).add(rotation.scale(0.85));
+        player.setDeltaMovement(v1);
+        player.hasImpulse = true;
+
+        Util.playSound(player, SoundEvents.WIND_CHARGE_BURST);
+        world.sendParticles(ParticleTypes.GUST_EMITTER_SMALL,player.getX(),player.getY(),player.getZ(),1,0,0,0,0.1);
+
+
+    }
+
+
+}

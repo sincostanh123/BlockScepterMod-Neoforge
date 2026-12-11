@@ -137,12 +137,12 @@ public class Util {
         return ResourceLocation.fromNamespaceAndPath(BlockScepter.MOD_ID,path);
     }
 
-    public static void tell(Player player, String text){
+    public static void tell(Player player, Object text){
         if(player==null){
             BlockScepter.LOGGER.warn("Null Pointer To Listener!");
             return;
         }
-        player.displayClientMessage(Component.literal(text), false);
+        player.displayClientMessage(Component.literal(text.toString()), false);
     }
 
     public static float getPitchDeg(Vec3 rotation){

@@ -13,10 +13,22 @@ import net.minecraft.world.phys.Vec3;
 public interface CrashDetector {
     boolean test(AttackMarkerEntity attackMarker);
 
-    CrashDetector EMPTY = (attackMarker -> false);
-    CrashDetector CRASH_ON_BLOCK = crashOnBlockOf(0);
+    default CrashDetector and(CrashDetector other) {
+        return (attackMarker -> this.test(attackMarker) && other.test(attackMarker));
+    }
 
-    static CrashDetector crashOnBlockOf(double hardness) {
+    default CrashDetector or(CrashDetector other) {
+        return (attackMarker -> this.test(attackMarker) || other.test(attackMarker));
+    }
+
+    default CrashDetector negate() {
+        return (attackMarker -> !this.test(attackMarker));
+    }
+
+    CrashDetector EMPTY = (attackMarker -> false);
+    CrashDetector CRASH_ON_BLOCK = crashOnBlockHarderThan(0);
+
+    static CrashDetector crashOnBlockHarderThan(double hardness) {
         return (attackMarker -> {
             if (hardness < 0) return false;
             Level world1 = attackMarker.level();
@@ -29,13 +41,31 @@ public interface CrashDetector {
         });
     }
 
-    static CrashDetector crashOnBlockOf(Block block) {
-        return crashOnBlockOf(block.getExplosionResistance());
+    static CrashDetector crashOnBlockHarderThan(Block block) {
+        return crashOnBlockHarderThan(block.getExplosionResistance());
     }
 
-    static CrashDetector crashOnBlockOf(BlockState blockState) {
-        return crashOnBlockOf(blockState.getBlock());
+    static CrashDetector crashOnBlockHarderThan(BlockState blockState) {
+        return crashOnBlockHarderThan(blockState.getBlock());
     }
+
+    static CrashDetector crashOnBlockOf(Block block){
+        return attackMarker -> {
+            Level world1 = attackMarker.level();
+            BlockPos nextBlockPos = Util.blockPosFromVec(attackMarker.position().add(attackMarker.getLookAngle().normalize()));
+            BlockState nextBlock = world1.getBlockState(nextBlockPos);
+            return nextBlock.getBlock() == block;
+        };
+    }
+    static CrashDetector crashOnBlockOf(BlockState block){
+        return attackMarker -> {
+            Level world1 = attackMarker.level();
+            BlockPos nextBlockPos = Util.blockPosFromVec(attackMarker.position().add(attackMarker.getLookAngle().normalize()));
+            BlockState nextBlock = world1.getBlockState(nextBlockPos);
+            return nextBlock.is(block.getBlock());
+        };
+    }
+
 
     CrashDetector CRASH_ON_ENTITY = (attackMarker -> !Util.getNearEntitiesInCube(attackMarker, 1, entity -> !entity.getUUID().equals(attackMarker.getUserID())).isEmpty());
 }

@@ -57,7 +57,7 @@ public class AttackMarkerType {
         return new AttackMarkerType(
                 Util.idOf("block_attacker."+block.getDescriptionId()),
                 block.defaultBlockState(),
-                CrashDetector.crashOnBlockOf(block),
+                CrashDetector.crashOnBlockHarderThan(block),
                 (user1, attackMarker1, world1) -> {
                     for(Entity entity : Util.getNearEntitiesInCube(attackMarker1,1)){
                         if(entity.getUUID().equals(attackMarker1.getUserID()))continue;
