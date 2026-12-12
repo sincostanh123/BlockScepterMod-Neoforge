@@ -36,13 +36,15 @@ public interface CrashDetector {
             BlockPos nextBlockPos = Util.blockPosFromVec(nextPos);
             BlockState nextBlock = world1.getBlockState(nextBlockPos);
             BlockState block = world1.getBlockState(attackMarker.blockPosition());
-            return (nextBlock.is(ModBlockTags.UNBREAKABLE_BLOCK) || nextBlock.getBlock().getExplosionResistance() > hardness
-                    || block.is(ModBlockTags.UNBREAKABLE_BLOCK) || block.getBlock().getExplosionResistance() > hardness);
+            // 硬度：mojmap 的 BlockBehaviour#defaultDestroyTime()（= yarn 的 Block#getHardness()）
+            // 注意不是 getExplosionResistance()，那个是爆炸抗性，和硬度是两个不同的值。
+            return (nextBlock.is(ModBlockTags.UNBREAKABLE_BLOCK) || nextBlock.getBlock().defaultDestroyTime() > hardness
+                    || block.is(ModBlockTags.UNBREAKABLE_BLOCK) || block.getBlock().defaultDestroyTime() > hardness);
         });
     }
 
     static CrashDetector crashOnBlockHarderThan(Block block) {
-        return crashOnBlockHarderThan(block.getExplosionResistance());
+        return crashOnBlockHarderThan(block.defaultDestroyTime());
     }
 
     static CrashDetector crashOnBlockHarderThan(BlockState blockState) {
