@@ -275,6 +275,12 @@ public class Util {
 
     public static void clearNegativeEffect(LivingEntity entity){
         for(Holder<MobEffect> effect : NEGATIVE_EFFECTS){
+            // 只移除身上真的有的效果：
+            // LivingEntity#removeEffect(Holder) 会 fire MobEffectEvent.Remove，
+            // 该事件的 getEffectInstance() 取的是 entity.getEffect(holder)，
+            // 身上没有这个效果时它是 null，别的 mod 不解 null 就会 NPE 崩服；
+            // 而且本方法每 tick 都会跑，12 个空移除等于每秒 240 次无意义事件。
+            if(!entity.hasEffect(effect))continue;
             entity.removeEffect(effect);
         }
     }
