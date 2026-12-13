@@ -36,6 +36,7 @@ public class BrewingStandSubFunc extends ScepterFunc {
         potionItem.set(DataComponents.POTION_CONTENTS,component);
         ThrownPotion potionEntity = EntityType.POTION.create(world);
         if (potionEntity != null) {
+            potionEntity.setOwner(player);
             potionEntity.setItem(potionItem);
             Util.setPosAndV(potionEntity,player,1,1);
             potionEntity.setOwner(player);

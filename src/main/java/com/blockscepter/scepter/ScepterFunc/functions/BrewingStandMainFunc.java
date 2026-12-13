@@ -22,7 +22,6 @@ public class BrewingStandMainFunc extends ScepterFunc {
         addEffect(player,MobEffects.FIRE_RESISTANCE);
         addEffect(player,MobEffects.NIGHT_VISION);
         addEffect(player,MobEffects.DAMAGE_BOOST);
-        addEffect(player,MobEffects.INVISIBILITY);
 
         Util.playSound(player,SoundEvents.BREWING_STAND_BREW);
     }

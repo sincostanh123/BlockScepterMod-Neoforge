@@ -163,7 +163,9 @@ public class ShieldEntity extends Entity {
             } else {
                 entity.addDeltaMovement(reflectedDelta);
             }
-            entity.hasImpulse = true;
+            // Yarn velocityModified ↔ Mojang hurtMarked（broadcastAndSend 会发回玩家自己的连接；
+            // hasImpulse 只广播给追踪者，被反射的玩家/生物自己的客户端收不到新速度）
+            entity.hurtMarked = true;
 
             if (entity instanceof AttackMarkerEntity attackMarkerEntity) {
                 attackMarkerEntity.getCrashAction().run(

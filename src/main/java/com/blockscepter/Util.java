@@ -96,7 +96,7 @@ public class Util {
         POSITIVE_EFFECTS.add(MobEffects.DAMAGE_RESISTANCE);
         POSITIVE_EFFECTS.add(MobEffects.FIRE_RESISTANCE);
         POSITIVE_EFFECTS.add(MobEffects.WATER_BREATHING);
-        POSITIVE_EFFECTS.add(MobEffects.INVISIBILITY);
+//        POSITIVE_EFFECTS.add(MobEffects.INVISIBILITY);
         POSITIVE_EFFECTS.add(MobEffects.NIGHT_VISION);
         POSITIVE_EFFECTS.add(MobEffects.HEALTH_BOOST);
         POSITIVE_EFFECTS.add(MobEffects.ABSORPTION);
