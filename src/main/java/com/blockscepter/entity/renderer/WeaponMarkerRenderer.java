@@ -1,6 +1,6 @@
 package com.blockscepter.entity.renderer;
 
-import com.blockscepter.entity.type.ItemAttackerEntity;
+import com.blockscepter.entity.type.WeaponAttackerEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-public class WeaponMarkerRenderer extends EntityRenderer<ItemAttackerEntity> {
+public class WeaponMarkerRenderer extends EntityRenderer<WeaponAttackerEntity> {
     private final ItemRenderer itemRenderer;
 
     public WeaponMarkerRenderer(EntityRendererProvider.Context ctx) {
@@ -21,7 +21,7 @@ public class WeaponMarkerRenderer extends EntityRenderer<ItemAttackerEntity> {
     }
 
     @Override
-    public void render(ItemAttackerEntity entity, float yaw, float tickDelta,
+    public void render(WeaponAttackerEntity entity, float yaw, float tickDelta,
                        PoseStack matrices, MultiBufferSource vertexConsumers, int light){
         matrices.pushPose();
         ItemStack itemStack = entity.getItemStack();
@@ -34,7 +34,7 @@ public class WeaponMarkerRenderer extends EntityRenderer<ItemAttackerEntity> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(ItemAttackerEntity entity) {
+    public ResourceLocation getTextureLocation(WeaponAttackerEntity entity) {
         return ResourceLocation.withDefaultNamespace("textures/block/stone.png");
     }
 

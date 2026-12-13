@@ -38,8 +38,7 @@ public interface CrashDetector {
             BlockState block = world1.getBlockState(attackMarker.blockPosition());
             // 硬度：mojmap 的 BlockBehaviour#defaultDestroyTime()（= yarn 的 Block#getHardness()）
             // 注意不是 getExplosionResistance()，那个是爆炸抗性，和硬度是两个不同的值。
-            return (nextBlock.is(ModBlockTags.UNBREAKABLE_BLOCK) || nextBlock.getBlock().defaultDestroyTime() > hardness
-                    || block.is(ModBlockTags.UNBREAKABLE_BLOCK) || block.getBlock().defaultDestroyTime() > hardness);
+            return harderThan(nextBlock, hardness) || harderThan(block, hardness);
         });
     }
 
@@ -70,4 +69,9 @@ public interface CrashDetector {
 
 
     CrashDetector CRASH_ON_ENTITY = (attackMarker -> !Util.getNearEntitiesInCube(attackMarker, 1, entity -> !entity.getUUID().equals(attackMarker.getUserID())).isEmpty());
+
+    static boolean harderThan(BlockState block, double hardness){
+        return block.is(ModBlockTags.UNBREAKABLE_BLOCK)
+                || block.getBlock().defaultDestroyTime() > hardness && !block.is(ModBlockTags.FLUID_BLOCK);
+    }
 }

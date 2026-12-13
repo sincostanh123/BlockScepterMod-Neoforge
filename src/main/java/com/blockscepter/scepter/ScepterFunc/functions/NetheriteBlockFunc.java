@@ -37,9 +37,6 @@ public class NetheriteBlockFunc extends ScepterFunc {
             player.push(new Vec3(0,Math.max(1,1-player.getDeltaMovement().y),0));
             player.hurtMarked = true;
         }
-//        NbtCompound nbt = new NbtCompound();
-//        nbt.putInt("current_impulse_context_reset_grace_time",50);
-//        player.readCustomDataFromNbt(nbt);
 
         breakBall(world,pos,3,true);
         breakBall(world,player.getEyePosition().add(player.getLookAngle().scale(2)),3,true);
@@ -57,7 +54,7 @@ public class NetheriteBlockFunc extends ScepterFunc {
     @Override
     public int getCd(){return 40;}
 
-    private static void breakBall(ServerLevel world, Vec3 center, double range, boolean isDrop){
+    public static void breakBall(ServerLevel world, Vec3 center, double range, boolean isDrop){
         BlockPos blockPos = Util.blockPosFromVec(center);
         int intRange = Mth.ceil(range);
 

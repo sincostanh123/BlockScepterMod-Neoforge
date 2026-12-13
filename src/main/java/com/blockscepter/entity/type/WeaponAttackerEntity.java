@@ -23,13 +23,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-public class ItemAttackerEntity extends AttackMarkerEntity{
+public class WeaponAttackerEntity extends AttackMarkerEntity{
     private static final EntityDataAccessor<ItemStack> ITEM_STACK =
-            SynchedEntityData.defineId(ItemAttackerEntity.class, EntityDataSerializers.ITEM_STACK);
+            SynchedEntityData.defineId(WeaponAttackerEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final String ITEM_NBT_KEY = "Item";
 
     public static final PassAction WEAPON_ON_PASSING_FUNC = ((user1, attackMarker, world) -> {
-        ItemAttackerEntity weaponMarker = (ItemAttackerEntity) attackMarker;
+        WeaponAttackerEntity weaponMarker = (WeaponAttackerEntity) attackMarker;
         for(Entity entity : Util.getNearEntitiesInCube(attackMarker,0.5)){
             if(!(entity instanceof LivingEntity livingEntity)) continue;
             entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.GENERIC),user1),
@@ -42,11 +42,11 @@ public class ItemAttackerEntity extends AttackMarkerEntity{
     public void setItemStack(ItemStack itemStack){this.entityData.set(ITEM_STACK,itemStack);}
     public void setItemStack(Item item){this.entityData.set(ITEM_STACK,item.getDefaultInstance());}
 
-    public static ItemAttackerEntity spawn(
+    public static WeaponAttackerEntity spawn(
             ServerLevel world, Player user, Vec3 pos,Vec3 rotationVec,int v,int remainingTick,
             ItemStack itemStack, AttackMarkerType attackerType
             ){
-        ItemAttackerEntity weaponMarker = ModEntityTypes.WEAPON_MARKER_ENTITY.create(world);
+        WeaponAttackerEntity weaponMarker = ModEntityTypes.WEAPON_MARKER_ENTITY.create(world);
         if(weaponMarker!=null){
             weaponMarker.userID = user.getUUID();
             weaponMarker.setUser(user);
@@ -61,10 +61,10 @@ public class ItemAttackerEntity extends AttackMarkerEntity{
         world.addFreshEntity(weaponMarker);
         return weaponMarker;
     }
-    public static ItemAttackerEntity spawn(
+    public static WeaponAttackerEntity spawn(
             ServerLevel world, Player user, Vec3 pos,Vec3 rotationVec,int v,int remainingTick,ItemStack itemStack
             ){
-        ItemAttackerEntity weaponMarker = ModEntityTypes.WEAPON_MARKER_ENTITY.create(world);
+        WeaponAttackerEntity weaponMarker = ModEntityTypes.WEAPON_MARKER_ENTITY.create(world);
         if(weaponMarker!=null){
             weaponMarker.userID = user.getUUID();
             weaponMarker.setUser(user);
@@ -79,13 +79,13 @@ public class ItemAttackerEntity extends AttackMarkerEntity{
         world.addFreshEntity(weaponMarker);
         return weaponMarker;
     }
-    public static ItemAttackerEntity spawn(
+    public static WeaponAttackerEntity spawn(
             ServerLevel world, Player user, Vec3 pos,Vec3 rotationVec,int v,int remainingTick,Item item
     ){
         return spawn(world,user,pos,rotationVec,v,remainingTick,item.getDefaultInstance());
     }
 
-    public ItemAttackerEntity(EntityType<?> entityType, Level world) {
+    public WeaponAttackerEntity(EntityType<?> entityType, Level world) {
         super(entityType, world);
         this.setItemStack(Items.WOODEN_SWORD);
         this.attackerType = AttackMarkerTypes.WEAPON_MARKER;

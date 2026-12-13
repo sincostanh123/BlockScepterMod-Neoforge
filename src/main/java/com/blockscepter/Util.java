@@ -1,5 +1,6 @@
 package com.blockscepter;
 
+import com.blockscepter.effect.ModStatusEffects;
 import com.blockscepter.item.ModItems;
 import com.blockscepter.tags.ModBlockTags;
 import com.mojang.authlib.GameProfile;
@@ -23,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,6 +45,7 @@ import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -103,6 +106,8 @@ public class Util {
         POSITIVE_EFFECTS.add(MobEffects.CONDUIT_POWER);
         POSITIVE_EFFECTS.add(MobEffects.DOLPHINS_GRACE);
         POSITIVE_EFFECTS.add(MobEffects.HERO_OF_THE_VILLAGE);
+        POSITIVE_EFFECTS.add(ModStatusEffects.ARMOR);
+        POSITIVE_EFFECTS.add(ModStatusEffects.BLESSING);
     }
 
     public static final Map<Item,Double> WEAPON_BONUS_DAMAGE = new HashMap<>();
@@ -256,6 +261,91 @@ public class Util {
         return staringPos;
     }
 
+    /**
+     * 1.21.1 的 {@link Entity#pick(double, float, boolean)} 只做方块射线（内部调
+     * {@code Level#clip} 返回 BlockHitResult，那个 boolean 是 includeFluids 而非"包含实体"），
+     * 因此对准实体也只会返回方块。服务端没有内置的含实体射线 API，所以这里自行实现：
+     * 先用方块射线限定射程（避免隔墙命中），再对射线段做 ray-AABB 相交，返回最近命中的实体。
+     *
+     * @param shooter     射线发出者（自身会被自动排除）
+     * @param maxDistance 最大射程
+     * @param tickDelta   插值帧
+     * @param filter      实体过滤条件
+     * @return 命中的最近实体，未命中返回 null
+     */
+    public static Entity raycastEntity(Entity shooter, double maxDistance, float tickDelta, Predicate<Entity> filter){
+        Level world = shooter.level();
+        Vec3 start = shooter.getEyePosition(tickDelta);
+        Vec3 rotation = shooter.getLookAngle();
+        double rotationLength = rotation.length();
+        if(rotationLength < 1.0E-8)return null;
+        Vec3 direction = rotation.scale(1.0 / rotationLength);
+
+        //用方块射线限定实际射程，避免穿墙命中远处的实体
+        double reach = maxDistance;
+        HitResult blockHit = shooter.pick(maxDistance, tickDelta, false);
+        if(blockHit != null && blockHit.getType() == HitResult.Type.BLOCK){
+            double blockDistance = start.distanceTo(blockHit.getLocation());
+            if(blockDistance < reach)reach = blockDistance;
+        }
+        Vec3 end = start.add(direction.scale(reach));
+
+        Entity closest = null;
+        double closestT = Double.MAX_VALUE;
+        double[] tOut = new double[1];
+        //射线段的轴对齐包围盒内的实体才可能命中，再逐一做精确 ray-AABB 相交
+        for(Entity entity : world.getEntities(shooter, new AABB(start, end), filter)){
+            if(!entity.isAlive() || entity.isSpectator())continue;
+            if(rayBoxIntersection(start, end, entity.getBoundingBox(), tOut)){
+                double t = tOut[0];
+                if(t >= 0 && t < closestT){
+                    closestT = t;
+                    closest = entity;
+                }
+            }
+        }
+        return closest;
+    }
+
+    /**
+     * 射线段 start->end 与轴对齐包围盒 box 的相交检测（slab 方法）。
+     * 命中时把入射参数 t（0~1，0 为 start）写入 tOut 并返回 true。
+     */
+    private static boolean rayBoxIntersection(Vec3 start, Vec3 end, AABB box, double[] tOut){
+        double tMin = 0.0;
+        double tMax = 1.0;
+        double[] origin = {start.x, start.y, start.z};
+        double[] delta = {end.x - start.x, end.y - start.y, end.z - start.z};
+        double[] mins = {box.minX, box.minY, box.minZ};
+        double[] maxs = {box.maxX, box.maxY, box.maxZ};
+        for(int axis = 0; axis < 3; axis++){
+            double s = origin[axis];
+            double d = delta[axis];
+            if(Math.abs(d) < 1.0E-8){
+                //与该轴平行：若起点不在 slab 内则不相交
+                if(s < mins[axis] || s > maxs[axis])return false;
+            }else{
+                double t1 = (mins[axis] - s) / d;
+                double t2 = (maxs[axis] - s) / d;
+                if(t1 > t2){
+                    double temp = t1;
+                    t1 = t2;
+                    t2 = temp;
+                }
+                tMin = Math.max(tMin, t1);
+                tMax = Math.min(tMax, t2);
+                if(tMin > tMax)return false;
+            }
+        }
+        tOut[0] = tMin;
+        return true;
+    }
+
+    /** {@link #raycastEntity(Entity, double, float, Predicate)} 的默认过滤重载（命中任意实体）。 */
+    public static Entity raycastEntity(Entity shooter, double maxDistance, float tickDelta){
+        return raycastEntity(shooter, maxDistance, tickDelta, entity -> true);
+    }
+
     public static List<Entity> getNearEntitiesInCube(Entity entity, double size, Predicate<Entity> predicate){
         AABB box = new AABB(
                 entity.getX()-size/2,entity.getY()-size/2,entity.getZ()-size/2,
@@ -274,14 +364,16 @@ public class Util {
 
 
     public static void clearNegativeEffect(LivingEntity entity){
-        for(Holder<MobEffect> effect : NEGATIVE_EFFECTS){
-            // 只移除身上真的有的效果：
-            // LivingEntity#removeEffect(Holder) 会 fire MobEffectEvent.Remove，
-            // 该事件的 getEffectInstance() 取的是 entity.getEffect(holder)，
-            // 身上没有这个效果时它是 null，别的 mod 不解 null 就会 NPE 崩服；
-            // 而且本方法每 tick 都会跑，12 个空移除等于每秒 240 次无意义事件。
-            if(!entity.hasEffect(effect))continue;
-            entity.removeEffect(effect);
+        // 与 Fabric 端对齐：遍历身上激活的效果，移除非有益效果。
+        // （不再盲扫 NEGATIVE_EFFECTS 集合逐个 removeEffect——效果不在身上时
+        // NeoForge 的 MobEffectEvent.Remove 会拿到 null 实例，可能 NPE 崩服；
+        // 遍历激活效果天然只移除真实存在的，也没有空事件的浪费。）
+        Collection<MobEffectInstance> effects = entity.getActiveEffects();
+        if(effects.isEmpty()) return;
+        for(MobEffectInstance effect : effects){
+            if(!effect.getEffect().value().isBeneficial()){
+                entity.removeEffect(effect.getEffect());
+            }
         }
     }
 
@@ -346,6 +438,10 @@ public class Util {
                 .xRot(-(float) getPitchDeg(rotationVec) * Mth.DEG_TO_RAD)
                 .yRot(-(float) getYawDeg(rotationVec) * Mth.DEG_TO_RAD)
                 .add(origin);
+    }
+
+    public static Vec3 frontOfEyes(Entity entity, double distance){
+        return entity.getEyePosition().add(entity.getLookAngle().scale(distance));
     }
 
     public static Holder<Enchantment> getEnchantmentEntry(ResourceKey<Enchantment> key, Level world){

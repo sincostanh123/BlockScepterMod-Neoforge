@@ -37,6 +37,22 @@ public class ScepterMainFuncs {
         registerFunc(Items.EXPERIENCE_BOTTLE,new ExperienceBottleFunc());
         registerFunc(Items.FIREWORK_ROCKET,new FireworkRocketFunc());
         registerFunc(Items.WIND_CHARGE,new WindChargeMainFunc());
+        registerFunc(Items.DIAMOND_BLOCK,new DiamondBlockFunc());
+        registerFunc(Items.GOLD_BLOCK,new GoldBlockFunc());
+        registerFunc(Items.EMERALD_BLOCK,new EmeraldBlockFunc());
+        registerFunc(Items.ENCHANTED_GOLDEN_APPLE,new EnchantedGoldenAppleFunc());
+        registerFunc(Items.LAPIS_BLOCK,new LapisBlockFunc());
+        registerFunc(Items.NETHERRACK,new NetherrackFunc());
+        registerFunc(Items.WITHER_SKELETON_SKULL,new WitherSkeletonSkullFunc());
+        registerFunc(Items.PISTON,new PistonFunc());
+        registerFunc(Items.COBWEB,new CobwebFunc());
+        registerFunc(Items.POINTED_DRIPSTONE,new PointedDripstoneFunc());
+        registerFunc(Items.OAK_LOG,new OakLogFunc());
+        registerFunc(Items.JUNGLE_LOG,new JungleLogFunc());
+        registerFunc(Items.ENCHANTING_TABLE,new EnchantingTableFunc());
+        registerFunc(Items.JUKEBOX,new JukeboxFunc());
+        registerFunc(Items.DISPENSER,new DispenserFunc());
+        registerFunc(Items.NOTE_BLOCK,new NoteBlockFunc());
 
 
         BlockScepter.LOGGER.info("Scepter Main Funcs Registered.");
@@ -57,6 +73,17 @@ public class ScepterMainFuncs {
         }
         if(HerobrineHeadFunc.isHerobrineHead(itemStack)){
             return new HerobrineHeadFunc();
+        }
+        //数据包中按物品标签路由的：冰 #blockscepter:ice / 雪 #blockscepter:snow / 护甲 #blockscepter:armor
+        if(itemStack.is(ModItemTags.ICE)){
+            return new IceMainFunc();
+        }
+        if(itemStack.is(ModItemTags.SNOW)){
+            return new SnowBlockMainFunc();
+        }
+        if(itemStack.is(ItemTags.HEAD_ARMOR) || itemStack.is(ItemTags.CHEST_ARMOR)
+                || itemStack.is(ItemTags.LEG_ARMOR) || itemStack.is(ItemTags.FOOT_ARMOR)){
+            return new ArmorFunc();
         }
         return SCEPTER_MAIN_FUNCS.getOrDefault(item,new VoidFunc());
     }

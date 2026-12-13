@@ -1,7 +1,7 @@
 package com.blockscepter.scepter.ScepterFunc.functions;
 
 import com.blockscepter.Util;
-import com.blockscepter.entity.type.ItemAttackerEntity;
+import com.blockscepter.entity.type.WeaponAttackerEntity;
 import com.blockscepter.entity.type.attack_marker.AttackMarkerTypes;
 import com.blockscepter.scepter.ScepterFunc.ScepterFunc;
 import net.minecraft.core.component.DataComponents;
@@ -18,9 +18,9 @@ public class HerobrineHeadFunc extends ScepterFunc {
     public void execute(Player player) {
         if(player.level().isClientSide)return;
         spawnHead(player,new Vec3(0,0,1));
-        spawnHead(player,new Vec3(2,0,0));
-        spawnHead(player,new Vec3(-2,0,0));
-        spawnHead(player,new Vec3(0,2,0));
+//        spawnHead(player,new Vec3(2,0,0));
+//        spawnHead(player,new Vec3(-2,0,0));
+//        spawnHead(player,new Vec3(0,2,0));
     }
 
     public static boolean isHerobrineHead(ItemStack itemStack){
@@ -37,7 +37,7 @@ public class HerobrineHeadFunc extends ScepterFunc {
 
     public static void spawnHead(Player player, Vec3 relativePos){
 
-        ItemAttackerEntity itemAttacker = ItemAttackerEntity.spawn(
+        WeaponAttackerEntity itemAttacker = WeaponAttackerEntity.spawn(
                 (ServerLevel) player.level(), player,
                 Util.absVecFromRelativeVec(player.getEyePosition(),player.getLookAngle(),relativePos),
                 player.getLookAngle(),

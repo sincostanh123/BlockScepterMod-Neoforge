@@ -25,35 +25,7 @@ public class CampfireMainFunc extends ScepterFunc {
         ServerLevel world = (ServerLevel) player.level();
         Vec3 pos = player.position();
         Util.playSound(player, ModSoundEvents.ITEM_BLOCKSCEPTER_FIRE);
-        AttackMarkerEntity attackMarker = AttackMarkerEntity.spawn(
-                (ServerLevel) world, player.getEyePosition(), player.getLookAngle().scale(4),2, life, player, AttackMarkerTypes.FLAME_ATTACKER
-        );
-
-//        attackMarker.setCrashDetector(CrashDetector.crashOnBlockOf(2.01));
-
-//        attackMarker.setCrashAction(CrashAction.REMOVE);
-//        attackMarker.setPassAction((user, attackMarker1, world1)->{
-//            int pastTick = life - attackMarker1.getRemainingTick();
-//            world1.sendParticles(ParticleTypes.FLAME,attackMarker1.getX(),attackMarker1.getY(),attackMarker1.getZ()
-//                    ,50+pastTick*10,1.5+pastTick*0.1,1.5+pastTick*0.1,1.5+pastTick*0.1,0.07
-//            );
-//            for(Entity entity:Util.getNearEntitiesInCube(attackMarker1,2+pastTick*0.1)){
-//                if(entity.getUUID().equals(attackMarker1.getUserID()))continue;
-//                entity.hurt(world1.damageSources().create(DamageTypes.GENERIC,user),25-pastTick);
-//                entity.setRemainingFireTicks(1200);
-//                Vec3 motion = (entity.position().subtract(user.position())).normalize().multiply(0.5);
-//                entity.setDeltaMovement(motion);
-//            }
-//            for(int i=-1;i<=1;i++){
-//                for(int j=-1;j<=1;j++){
-//                    for(int k=-1;k<=1;k++){
-//                        if(world1.getBlockState(attackMarker1.blockPosition().offset(i,j,k)).is(ModBlockTags.AIR)){
-//                            world1.setBlock(attackMarker1.blockPosition().offset(i,j,k),Blocks.FIRE.defaultBlockState(), Block.UPDATE_ALL);
-//                        }
-//                    }
-//                }
-//            }
-//        });
+        AttackMarkerEntity attackMarker = AttackMarkerEntity.spawn(player,1.5,2,15, AttackMarkerTypes.FLAME_ATTACKER);
     }
 
     @Override

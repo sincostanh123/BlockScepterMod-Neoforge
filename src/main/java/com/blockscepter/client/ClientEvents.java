@@ -46,7 +46,6 @@ public class ClientEvents {
                     if (player == null) return;
 
                     CreatorModeManager.renderHUD(graphics, client.gui, player.getUUID());
-                    TotemOfUndyingFunc.renderIcon(graphics, client.gui, player.getUUID());
                 });
     }
 }

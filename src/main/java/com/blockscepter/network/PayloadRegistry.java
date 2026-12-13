@@ -36,13 +36,12 @@ public class PayloadRegistry {
                 CreatorFlightSyncPayload.TYPE, CreatorFlightSyncPayload.STREAM_CODEC,
                 ServerPayloadHandlers::handleCreatorFlightSync);
 
-        // 不死图腾祝福玩家同步（S2C）
+        // 青金石块粒子效果请求包（S2C）
+        // （原不死图腾祝福同步包 BlessedPlayerAdd/RemovePayload 的注册已移除：
+        //  Fabric 端 40b4b26 移除了 BlessedPlayerManager 与客户端接收器，已无发送方；payload 类保留。）
         registrar.playToClient(
-                BlessedPlayerAddPayload.TYPE, BlessedPlayerAddPayload.STREAM_CODEC,
-                ClientPayloadHandlers::handleBlessedPlayerAdd);
-        registrar.playToClient(
-                BlessedPlayerRemovePayload.TYPE, BlessedPlayerRemovePayload.STREAM_CODEC,
-                ClientPayloadHandlers::handleBlessedPlayerRemove);
+                LapisFuncParticlePayload.TYPE, LapisFuncParticlePayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleLapisFuncParticle);
 
         // 权杖副功能执行请求（C2S）
         registrar.playToServer(

@@ -30,7 +30,6 @@ public class ServerEvents {
         ServerEventProfiler.currentNanoTime = System.nanoTime();
         ServerScheduledEvent.tick(server);
         for(ServerPlayer player : server.getPlayerList().getPlayers()){
-            TotemOfUndyingFunc.BlessedPlayerManager.updateTick(player);
             CampfireMainFunc.holdingEffect(player);
             NetheriteBlockFunc.AttributeFunc.updateTick(player);
             CreatorFuncs.inCreatorMode(player);

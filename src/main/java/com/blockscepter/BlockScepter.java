@@ -1,6 +1,7 @@
 package com.blockscepter;
 
 import com.blockscepter.command.ModCommands;
+import com.blockscepter.effect.ModStatusEffects;
 import com.blockscepter.entity.ModEntityTypes;
 import com.blockscepter.entity.type.attack_marker.AttackMarkerTypes;
 import com.blockscepter.item.ModItemGroups;
@@ -67,6 +68,7 @@ public class BlockScepter {
 		ModSoundEvents.registerSound();
 		ModEntityTypes.registerModEntityTypes();
 		ModEntityTypes.registerModEntityAttributes();
+		ModStatusEffects.init();
 		AttackMarkerTypes.registerAttackerTypes();
 		ScepterMainFuncs.register();
 		ScepterSubFuncs.register();

@@ -64,6 +64,9 @@ public class TntPowerFix implements TntPowerHolder {
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     public void readCustomDataFromNbtMixin(CompoundTag nbt, CallbackInfo ci) {
-        this.power = nbt.getInt("power");
+        // 与 Fabric 端对齐：仅在存在 power 标签时读取，避免旧 TNT 被重置为 power=0
+        if(nbt.contains("power")){
+            this.power = nbt.getInt("power");
+        }
     }
 }

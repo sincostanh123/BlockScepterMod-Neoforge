@@ -3,8 +3,11 @@ package com.blockscepter.entity.type.attack_marker;
 import com.blockscepter.BlockScepter;
 import com.blockscepter.Util;
 import com.blockscepter.entity.type.AttackMarkerEntity;
-import com.blockscepter.entity.type.ItemAttackerEntity;
+import com.blockscepter.entity.type.WeaponAttackerEntity;
+import com.blockscepter.network.payloads.LapisFuncParticlePayload;
 import com.blockscepter.tags.ModBlockTags;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,10 +20,17 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3f;
 
 import java.util.HashMap;
@@ -39,7 +49,7 @@ public class AttackMarkerTypes {
             AttackMarkerType.blockAttacker(Blocks.BEDROCK,70,DamageTypes.FELL_OUT_OF_WORLD,true,true,PassAction.EMPTY,CrashAction.EMPTY).passAction,
             AttackMarkerType.blockAttacker(Blocks.BEDROCK,70,DamageTypes.FELL_OUT_OF_WORLD,true,true,PassAction.EMPTY,CrashAction.EMPTY).crashAction
     );
-    public static final AttackMarkerType WEAPON_MARKER = register("weapon_marker",CrashDetector.CRASH_ON_BLOCK, ItemAttackerEntity.WEAPON_ON_PASSING_FUNC,CrashAction.REMOVE);
+    public static final AttackMarkerType WEAPON_MARKER = register("weapon_marker",CrashDetector.CRASH_ON_BLOCK, WeaponAttackerEntity.WEAPON_ON_PASSING_FUNC,CrashAction.REMOVE);
 
     public static final AttackMarkerType BEDROCK_BALL_ATTACK_CENTER = register(
             "bedrock_ball_attack_center", CrashDetector.EMPTY, PassAction.EMPTY,
@@ -86,13 +96,13 @@ public class AttackMarkerTypes {
     );
     public static final AttackMarkerType FLAME_ATTACKER = register(
             "flame_attacker",
-            CrashDetector.crashOnBlockHarderThan(2.01),
+            CrashDetector.crashOnBlockHarderThan(2),
             ((user, attackMarker1, world1)->{
                 int pastTick = 15 - attackMarker1.getRemainingTick();
                 world1.sendParticles(ParticleTypes.FLAME,attackMarker1.getX(),attackMarker1.getY(),attackMarker1.getZ()
-                        ,50+pastTick*10,1.5+pastTick*0.1,1.5+pastTick*0.1,1.5+pastTick*0.1,0.07
+                        ,30+pastTick*10,1+pastTick*0.08,1+pastTick*0.1,1+pastTick*0.1,0.07
                 );
-                for(Entity entity:Util.getNearEntitiesInCube(attackMarker1,2+pastTick*0.1)){
+                for(Entity entity:Util.getNearEntitiesInCube(attackMarker1,1+pastTick*0.1)){
                     if(entity.getUUID().equals(attackMarker1.getUserID()))continue;
                     entity.hurt(new DamageSource(world1.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.GENERIC),user),25-pastTick);
                     entity.setRemainingFireTicks(1200);
@@ -102,7 +112,7 @@ public class AttackMarkerTypes {
                 for(int i=-1;i<=1;i++){
                     for(int j=-1;j<=1;j++){
                         for(int k=-1;k<=1;k++){
-                            if(world1.getBlockState(attackMarker1.blockPosition().offset(i,j,k)).is(ModBlockTags.AIR)){
+                            if(world1.getBlockState(attackMarker1.blockPosition().offset(i,j,k)).is(ModBlockTags.EASY_BREAK)){
                                 world1.setBlockAndUpdate(attackMarker1.blockPosition().offset(i,j,k),Blocks.FIRE.defaultBlockState());
                             }
                         }
@@ -162,6 +172,137 @@ public class AttackMarkerTypes {
                 attacker.discard();
             }
     );
+
+    //scepter_use/lapis_block 青金石块激光：穿过空气，撞上方块爆炸（对应数据包 scepter_use/lapis_block 与 lapis_block2）
+    public static final AttackMarkerType LAPIS_LASER = register(
+            "lapis_laser",
+            CrashDetector.crashOnBlockHarderThan(0.1).or(CrashDetector.CRASH_ON_ENTITY),
+            (user, attackMarker, world) -> {
+                ParticleOptions particle = new DustParticleOptions(new Vector3f(0,0,1),1);
+                world.sendParticles(
+                        (ServerPlayer) user,particle,true,
+                        attackMarker.getX(),attackMarker.getY(),attackMarker.getZ(),
+                        3,0.1,0.1,0.1,3
+                );
+                for(Entity entity:Util.getNearEntitiesInCube(attackMarker,1)){
+                    if(entity.getUUID().equals(attackMarker.getUserID()))continue;
+                    entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.MAGIC),user),12);
+                    if(entity instanceof LivingEntity livingEntity){
+                        livingEntity.addEffect(new MobEffectInstance(MobEffects.LEVITATION,100,2));
+                    }
+                }
+            },
+            (user, attackMarker, world) -> {
+                for(Entity entity:Util.getNearEntitiesInBall(attackMarker,4)){
+                    if(entity.getUUID().equals(attackMarker.getUserID()))continue;
+                    entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.MAGIC),user),15);
+                }
+                //向同维度所有玩家广播烟花粒子包，使附近所有人都能看到爆炸特效
+                LapisFuncParticlePayload particlePayload =
+                        new LapisFuncParticlePayload(attackMarker.getX(),attackMarker.getY(),attackMarker.getZ());
+                for(ServerPlayer target : world.getServer().getPlayerList().getPlayers()){
+                    if(target.level() == world){
+                        PacketDistributor.sendToPlayer(target,particlePayload);
+                    }
+                }
+                attackMarker.discard();
+            }
+    );
+
+    //scepter_use/ice 冰块：5 发冰冻效果弹（对应数据包 scepter_use/ice）
+    public static final AttackMarkerType ICE_EFFECT_ATTACKER = register(
+            "ice_effect_attacker",
+            CrashDetector.CRASH_ON_BLOCK,
+            (user, attackMarker, world) -> {
+                world.sendParticles(
+                        new DustColorTransitionOptions(new Vector3f(0.5f,0.5f,1f),new Vector3f(0.8f,0.8f,1f),2f),
+                        attackMarker.getX(),attackMarker.getY(),attackMarker.getZ(),2,0.1,0.1,0.1,0
+                );
+                for(Entity entity:Util.getNearEntitiesInCube(attackMarker,1)){
+                    if(entity.getUUID().equals(attackMarker.getUserID()))continue;
+                    entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.FREEZE),user),17);
+                    if(entity instanceof LivingEntity livingEntity)livingEntity.setTicksFrozen(1000);
+                }
+            },
+            CrashAction.REMOVE
+    );
+
+    //scepter_drop/note_block 音符盒激光（对应数据包 scepter_drop/note_block）
+    public static final AttackMarkerType NOTE_LASER = register(
+            "note_laser",
+            CrashDetector.CRASH_ON_BLOCK,
+            (user, attackMarker, world) -> {
+                world.sendParticles(ParticleTypes.NOTE,attackMarker.getX(),attackMarker.getY(),attackMarker.getZ(),4,0,0,0,0);
+                for(Entity entity:Util.getNearEntitiesInCube(attackMarker,1)){
+                    if(entity.getUUID().equals(attackMarker.getUserID()))continue;
+                    entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.MAGIC),user),7);
+                }
+            },
+            CrashAction.REMOVE
+    );
+
+    //scepter_use/netherrack 地狱岩流星雨：只穿过空气与易碎方块，砸中实体时下沉（对应数据包 scepter_use/netherrack）
+    public static final AttackMarkerType NETHERRACK_BALL_ATTACKER = register(
+            "netherrack_ball_attacker",Blocks.NETHERRACK.defaultBlockState(),
+            attackMarker -> {
+                Level world = attackMarker.level();
+                BlockPos nextBlockPos =
+                        Util.blockPosFromVec(attackMarker.position().add(attackMarker.getLookAngle().normalize()));
+                BlockState nextBlock = world.getBlockState(nextBlockPos);
+                return !nextBlock.is(ModBlockTags.AIR) && !nextBlock.is(ModBlockTags.EASY_BREAK) && !nextBlock.is(Blocks.NETHERRACK);
+            },
+            (user, attackMarker, world) -> {
+                for(Entity entity:Util.getNearEntitiesInCube(attackMarker,1.5)){
+                    if(entity.getUUID().equals(attackMarker.getUserID()))continue;
+                    if(entity instanceof AttackMarkerEntity) continue;
+                    entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.GENERIC),user),10);
+                    entity.setPos(entity.getX(),entity.getY()-3,entity.getZ());
+                }
+                if(world.getBlockState(attackMarker.blockPosition()).is(ModBlockTags.EASY_BREAK)
+                    || world.getBlockState(attackMarker.blockPosition()).is(Blocks.NETHERRACK)){
+                    world.destroyBlock(attackMarker.blockPosition(),false,null,Block.UPDATE_ALL);
+                    world.setBlockAndUpdate(attackMarker.blockPosition(), Blocks.AIR.defaultBlockState());
+                }
+            },
+            (user, attackMarker, world) -> {
+                if (world.getBlockState(attackMarker.blockPosition()).is(ModBlockTags.EASY_BREAK)) {
+                    world.setBlockAndUpdate(attackMarker.blockPosition(), Blocks.NETHERRACK.defaultBlockState());
+                }
+                attackMarker.discard();
+            }
+    );
+
+    public static final AttackMarkerType POINTED_DRIPSTONE_BLOCK_ATTACKER = register(
+            AttackMarkerType.blockAttacker(Blocks.POINTED_DRIPSTONE,25f,DamageTypes.FALLING_STALACTITE,false,false,PassAction.EMPTY,CrashAction.EMPTY)
+                    .setCrashDetector(
+                            CrashDetector.crashOnBlockHarderThan(Blocks.POINTED_DRIPSTONE)
+                                    .or(CrashDetector.CRASH_ON_ENTITY)
+                    )
+    );
+
+    //scepter_drop/ice 冰球：留冰块的冰冻弹（对应数据包 scepter_drop/ice）
+    public static final AttackMarkerType ICE_BALL_ATTACKER = register(
+            AttackMarkerType.blockAttacker(Blocks.ICE,17f,DamageTypes.FREEZE,false,true,
+                    (user, attackMarker, world) -> {
+                        for(Entity entity:Util.getNearEntitiesInCube(attackMarker,1)){
+                            if(entity.getUUID().equals(attackMarker.getUserID()))continue;
+                            if(entity instanceof LivingEntity livingEntity)livingEntity.setTicksFrozen(1000);
+                        }
+                    },
+                    CrashAction.EMPTY
+            ).setCrashDetector(attackMarker -> {
+                //穿过空气与自己留下的冰轨，其余方块碰撞（keep_block + breakable:air）
+                Level world = attackMarker.level();
+                BlockState nextBlock = world.getBlockState(
+                        Util.blockPosFromVec(attackMarker.position().add(attackMarker.getLookAngle().normalize())));
+                BlockState block = world.getBlockState(attackMarker.blockPosition());
+                return isNotIcePassable(nextBlock) || isNotIcePassable(block);
+            })
+    );
+
+    private static boolean isNotIcePassable(BlockState blockState){
+        return !blockState.is(ModBlockTags.AIR) && !blockState.is(BlockTags.ICE);
+    }
 
 
 
