@@ -18,7 +18,7 @@ public class WindChargeMainFunc extends ScepterFunc {
         ServerLevel world = (ServerLevel) player.level();
         Vec3 rotation = player.getLookAngle();
         Vec3 v0 = player.getDeltaMovement();
-        Vec3 v1 = v0.scale(0.5).add(rotation.scale(finalSpeed*(1-keepRatio)));
+        Vec3 v1 = v0.scale(keepRatio).add(rotation.scale(finalSpeed*(1-keepRatio)));
         player.setDeltaMovement(v1);
         player.hurtMarked = true;
 
