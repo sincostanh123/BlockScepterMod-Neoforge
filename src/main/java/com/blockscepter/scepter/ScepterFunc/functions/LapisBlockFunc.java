@@ -7,7 +7,6 @@ import com.blockscepter.Util;
 import com.blockscepter.sound.ModSoundEvents;
 import net.minecraft.world.entity.player.Player;
 
-//对应数据包 scepter_use/lapis_block：青金石激光，命中方块后范围魔法伤害并给出红色粒子
 public class LapisBlockFunc extends ScepterFunc {
     @Override
     public void execute(Player player) {
@@ -17,5 +16,5 @@ public class LapisBlockFunc extends ScepterFunc {
     }
 
     @Override
-    public int getCd(){return 12;}
+    public int getCd(){return 5;}
 }

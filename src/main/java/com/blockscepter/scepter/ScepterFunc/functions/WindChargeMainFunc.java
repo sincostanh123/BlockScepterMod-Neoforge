@@ -19,6 +19,9 @@ public class WindChargeMainFunc extends ScepterFunc {
         Vec3 rotation = player.getLookAngle();
         Vec3 v0 = player.getDeltaMovement();
         Vec3 v1 = v0.scale(keepRatio).add(rotation.scale(finalSpeed*(1-keepRatio)));
+        if(v1.length() > finalSpeed){
+            v1 = v1.normalize().scale(v0.length());
+        }
         player.setDeltaMovement(v1);
         player.hurtMarked = true;
 
