@@ -168,7 +168,7 @@ public class AttackMarkerTypes {
             CrashDetector.CRASH_ON_BLOCK,
             PassAction.EMPTY,
             (user, attacker, world) -> {
-                world.explode(attacker,attacker.getX(),attacker.getY(),attacker.getZ(),3, Level.ExplosionInteraction.MOB);
+                world.explode(user,attacker.getX(),attacker.getY(),attacker.getZ(),3, Level.ExplosionInteraction.MOB);
                 attacker.discard();
             }
     );
